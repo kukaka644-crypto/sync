@@ -1,0 +1,149 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'driverName', 'credits', 'totalRaces', 'totalWins',
+               'bestLapMs', 'openWorldDistanceKm', 'bestDriftScore',
+               'selectedVehicleId', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'driverName', 'credits', 'totalRaces', 'totalWins',
+               'bestLapMs', 'openWorldDistanceKm', 'bestDriftScore',
+               'selectedVehicleId', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.driverName is string && data.driverName.size() >= 1 && data.driverName.size() <= 40 &&
+             data.credits is int && data.credits >= 0 && data.credits <= 100000000 &&
+             data.totalRaces is int && data.totalRaces >= 0 && data.totalRaces <= 1000000 &&
+             data.totalWins is int && data.totalWins >= 0 && data.totalWins <= 1000000 &&
+             data.bestLapMs is int && data.bestLapMs >= 0 && data.bestLapMs <= 36000000 &&
+             data.openWorldDistanceKm is number && data.openWorldDistanceKm >= 0 && data.openWorldDistanceKm <= 10000000 &&
+             data.bestDriftScore is int && data.bestDriftScore >= 0 && data.bestDriftScore <= 100000000 &&
+             isValidId(data.selectedVehicleId) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGarageVehicle(data, userId, vehicleId) {
+      return data.keys().hasAll([
+               'userId', 'vehicleId', 'unlocked', 'paintId', 'rimId', 'aeroLevel',
+               'underglowId', 'engineLevel', 'turboLevel', 'tiresLevel',
+               'suspensionLevel', 'nitroLevel', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'vehicleId', 'unlocked', 'paintId', 'rimId', 'aeroLevel',
+               'underglowId', 'engineLevel', 'turboLevel', 'tiresLevel',
+               'suspensionLevel', 'nitroLevel', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             isValidId(data.vehicleId) && data.vehicleId == vehicleId &&
+             data.unlocked is bool &&
+             data.paintId is string && data.paintId.size() >= 1 && data.paintId.size() <= 32 &&
+             data.rimId is string && data.rimId.size() >= 1 && data.rimId.size() <= 32 &&
+             data.aeroLevel is int && data.aeroLevel >= 0 && data.aeroLevel <= 2 &&
+             data.underglowId is string && data.underglowId.size() >= 1 && data.underglowId.size() <= 32 &&
+             data.engineLevel is int && data.engineLevel >= 1 && data.engineLevel <= 5 &&
+             data.turboLevel is int && data.turboLevel >= 1 && data.turboLevel <= 5 &&
+             data.tiresLevel is int && data.tiresLevel >= 1 && data.tiresLevel <= 5 &&
+             data.suspensionLevel is int && data.suspensionLevel >= 1 && data.suspensionLevel <= 5 &&
+             data.nitroLevel is int && data.nitroLevel >= 1 && data.nitroLevel <= 5 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRaceRecord(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'mode', 'vehicleId', 'position', 'bestLapMs',
+               'totalTimeMs', 'topSpeedKmh', 'driftScore', 'creditsEarned', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'mode', 'vehicleId', 'position', 'bestLapMs',
+               'totalTimeMs', 'topSpeedKmh', 'driftScore', 'creditsEarned', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.mode in ['CIRCUIT_CAR', 'CIRCUIT_BIKE', 'CANYON_SPRINT', 'OPEN_WORLD'] &&
+             isValidId(data.vehicleId) &&
+             data.position is int && data.position >= 0 && data.position <= 6 &&
+             data.bestLapMs is int && data.bestLapMs >= 0 && data.bestLapMs <= 36000000 &&
+             data.totalTimeMs is int && data.totalTimeMs >= 0 && data.totalTimeMs <= 36000000 &&
+             data.topSpeedKmh is int && data.topSpeedKmh >= 0 && data.topSpeedKmh <= 600 &&
+             data.driftScore is int && data.driftScore >= 0 && data.driftScore <= 10000000 &&
+             data.creditsEarned is int && data.creditsEarned >= 0 && data.creditsEarned <= 500000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'driverName', 'credits', 'totalRaces', 'totalWins',
+                         'bestLapMs', 'openWorldDistanceKm', 'bestDriftScore',
+                         'selectedVehicleId', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /vehicles/{vehicleId} {
+        allow get: if isOwner(userId) && isValidId(vehicleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(vehicleId) &&
+                         isValidGarageVehicle(incoming(), userId, vehicleId);
+        allow update: if isOwner(userId) &&
+                         isValidId(vehicleId) &&
+                         isValidGarageVehicle(incoming(), userId, vehicleId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().vehicleId == existing().vehicleId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'unlocked', 'paintId', 'rimId', 'aeroLevel', 'underglowId',
+                           'engineLevel', 'turboLevel', 'tiresLevel',
+                           'suspensionLevel', 'nitroLevel', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(vehicleId);
+      }
+
+      match /race_records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(recordId) &&
+                         isValidRaceRecord(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+    }
+  }
+}

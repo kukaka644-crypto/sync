@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Apex Drive</string>
+    <string name="sign_in_title">APEX DRIVE</string>
+    <string name="sign_in_subtitle">Car Racing • Superbikes • Open World</string>
+    <string name="sign_in_button">Sign in with Google</string>
+    <string name="sign_in_benefit">Sync your custom garage, vehicle upgrades, and lap records across sessions.</string>
+    <string name="tab_race">Race</string>
+    <string name="tab_garage">Garage</string>
+    <string name="tab_career">Career</string>
+    <string name="btn_start_race">LAUNCH SESSION</string>
+    <string name="btn_customize">CUSTOMIZE &amp; UPGRADE</string>
+    <string name="btn_sign_out">Sign Out</string>
+    <string name="btn_switch_account">Sign In</string>
+    <string name="continue_as_guest">Continue as Guest</string>
+    <string name="guest_mode_note">Guest accounts save progress locally on this device. Sign in with Google anytime to sync to the cloud.</string>
+    <string name="label_credits">CREDITS</string>
+</resources>

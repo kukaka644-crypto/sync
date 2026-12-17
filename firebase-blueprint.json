@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player racing profile, wallet credits, career stats, and active vehicle selection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "driverName": { "type": "string", "description": "Display name shown in driver HUD and garage." },
+        "credits": { "type": "integer", "description": "In-game racing credits balance." },
+        "totalRaces": { "type": "integer", "description": "Total completed races and sessions." },
+        "totalWins": { "type": "integer", "description": "Total first-place finishes." },
+        "bestLapMs": { "type": "integer", "description": "Personal best circuit lap time in milliseconds." },
+        "openWorldDistanceKm": { "type": "number", "description": "Cumulative kilometers driven in Open World." },
+        "bestDriftScore": { "type": "integer", "description": "Highest single-session drift score." },
+        "selectedVehicleId": { "type": "string", "description": "Currently active vehicle ID from catalog." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "userId",
+        "driverName",
+        "credits",
+        "totalRaces",
+        "totalWins",
+        "bestLapMs",
+        "openWorldDistanceKm",
+        "bestDriftScore",
+        "selectedVehicleId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GarageVehicle": {
+      "title": "GarageVehicle",
+      "description": "Player-owned vehicle customization and upgrade levels in the garage.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "vehicleId": { "type": "string", "description": "Catalog vehicle identifier." },
+        "unlocked": { "type": "boolean", "description": "Whether the player owns this vehicle." },
+        "paintId": { "type": "string", "description": "Selected paint finish identifier." },
+        "rimId": { "type": "string", "description": "Selected wheel rim style identifier." },
+        "aeroLevel": { "type": "integer", "description": "Selected aero body kit stage (0..2)." },
+        "underglowId": { "type": "string", "description": "Selected underglow accent identifier." },
+        "engineLevel": { "type": "integer", "description": "Engine upgrade level (1..5)." },
+        "turboLevel": { "type": "integer", "description": "Turbocharger upgrade level (1..5)." },
+        "tiresLevel": { "type": "integer", "description": "Tire compound upgrade level (1..5)." },
+        "suspensionLevel": { "type": "integer", "description": "Suspension & brakes upgrade level (1..5)." },
+        "nitroLevel": { "type": "integer", "description": "Nitrous boost system upgrade level (1..5)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": [
+        "userId",
+        "vehicleId",
+        "unlocked",
+        "paintId",
+        "rimId",
+        "aeroLevel",
+        "underglowId",
+        "engineLevel",
+        "turboLevel",
+        "tiresLevel",
+        "suspensionLevel",
+        "nitroLevel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RaceRecord": {
+      "title": "RaceRecord",
+      "description": "Telemetry summary for a completed race or open-world session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "mode": {
+          "type": "string",
+          "enum": ["CIRCUIT_CAR", "CIRCUIT_BIKE", "CANYON_SPRINT", "OPEN_WORLD"],
+          "description": "Game mode played."
+        },
+        "vehicleId": { "type": "string", "description": "Vehicle ID used during session." },
+        "position": { "type": "integer", "description": "Finishing position (1..6) or 0 for free roam." },
+        "bestLapMs": { "type": "integer", "description": "Best lap time in ms (0 if free roam)." },
+        "totalTimeMs": { "type": "integer", "description": "Total session duration in ms." },
+        "topSpeedKmh": { "type": "integer", "description": "Peak velocity achieved in km/h." },
+        "driftScore": { "type": "integer", "description": "Total drift points earned." },
+        "creditsEarned": { "type": "integer", "description": "Credits rewarded from session." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when recorded." }
+      },
+      "required": [
+        "userId",
+        "mode",
+        "vehicleId",
+        "position",
+        "bestLapMs",
+        "totalTimeMs",
+        "topSpeedKmh",
+        "driftScore",
+        "creditsEarned",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated player profile and career progress."
+    },
+    "/users/{userId}/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/GarageVehicle" },
+      "description": "Player garage vehicle customization and performance upgrades."
+    },
+    "/users/{userId}/race_records/{recordId}": {
+      "schema": { "$ref": "#/entities/RaceRecord" },
+      "description": "Player race telemetry and reward history."
+    }
+  }
+}

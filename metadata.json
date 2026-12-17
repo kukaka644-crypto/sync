@@ -1,0 +1,6 @@
+{
+  "name": "Apex Drive",
+  "description": "High-speed car racing, superbike racing, open-world driving, and custom vehicle upgrade garage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
